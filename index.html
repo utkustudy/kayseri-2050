@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Karbon ve Su Ayak İzi Takip</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  /* Genel body ve temel stiller */
+  :root {
+    --primary-color: #00695c;
+    --primary-dark: #004d40;
+    --primary-light: #80cbc4;
+    --secondary-color: #ffab00;
+    --secondary-dark: #ff8f00;
+    --accent-color: #26a69a;
+    --text-dark: #263238;
+    --text-light: #eceff1;
+    --background: #f5f5f5;
+    --card-bg: #ffffff;
+    --error-color: #c62828;
+    --success-color: #2e7d32;
+  }
+  
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  
+  body {
+    font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+    background: var(--background);
+    color: var(--text-dark);
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+  }
+
+  /* NAVIGATION */
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--primary-dark);
+    padding: 1rem 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+  
+  nav .logo {
+    color: white;
+    font-weight: 700;
+    font-size: 1.8rem;
+    text-decoration: none;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  nav .logo::before {
+    content: "🌱";
+    font-size: 1.5rem;
+  }
+  
+  nav .nav-links {
+    list-style: none;
+    display: flex;
+    gap: 2rem;
+  }
+  
+  nav .nav-links li a {
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    position: relative;
+  }
+  
+  nav .nav-links li a::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 2px;
+    bottom: 0;
+    left: 0;
+    background-color: var(--secondary-color);
+    transition: width 0.3s ease;
+  }
+  
+  nav .nav-links li a:hover {
+    color: var(--primary-light);
+  }
+  
+  nav .nav-links li a:hover::after {
+    width: 100%;
+  }
+
+  /* HERO SECTION */
+  .hero-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4rem 2rem;
+    gap: 3rem;
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-color) 100%);
+    color: white;
+    clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%);
+    padding-bottom: 8rem;
+    margin-bottom: -3rem;
+  }
+  
+  .hero-text {
+    flex: 1;
+    max-width: 600px;
+    animation: fadeInLeft 1s ease;
+  }
+  
+  .hero-text h1 {
+    font-size: 2.8rem;
+    margin-bottom: 1.5rem;
+    color: white;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  
+  .hero-text p {
+    font-size: 1.2rem;
+    margin-bottom: 2rem;
+    color: rgba(255,255,255,0.9);
+    max-width: 90%;
+  }
+  
+  .hero-text .cta-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  
+  .hero-text button {
+    background-color: var(--secondary-color);
+    color: var(--text-dark);
+    padding: 0.8rem 1.8rem;
+    font-size: 1.1rem;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .hero-text button:hover {
+    background-color: var(--secondary-dark);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+  }
+  
+  .hero-text button.secondary {
+    background-color: transparent;
+    color: white;
+    border: 2px solid white;
+  }
+  
+  .hero-text button.secondary:hover {
+    background-color: rgba(255,255,255,0.1);
+  }
+  
+  .hero-image {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    animation: fadeInRight 1s ease;
+  }
+  
+  .hero-image img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 16px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    transform: perspective(1000px) rotateY(-10deg);
+    transition: transform 0.5s ease;
+  }
+  
+  .hero-image img:hover {
+    transform: perspective(1000px) rotateY(0deg);
+  }
+
+  /* About Us Bölümü */
+  .about-us {
+    display: flex;
+    align-items: center;
+    gap: 3rem;
+    background: var(--card-bg);
+    padding: 3rem;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    margin: 4rem auto;
+    max-width: 1200px;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .about-us::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 5px;
+    height: 100%;
+    background: linear-gradient(to bottom, var(--primary-color), var(--secondary-color));
+  }
+
+  .about-us .circular-image {
+    flex-shrink: 0;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    border: 5px solid white;
+    position: relative;
+    transition: transform 0.5s ease;
+  }
+  
+  .about-us .circular-image:hover {
+    transform: scale(1.05);
+  }
+
+  .about-us .circular-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  
+  .about-us .circular-image:hover img {
+    transform: scale(1.1);
+  }
+
+  .about-us .text-content {
+    flex: 1;
+  }
+
+  .about-us .text-content h2 {
+    margin-top: 0;
+    color: var(--primary-dark);
+    font-size: 2rem;
+    position: relative;
+    display: inline-block;
+  }
+  
+  .about-us .text-content h2::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    width: 60px;
+    height: 3px;
+    background: var(--secondary-color);
+  }
+
+  .about-us .text-content p {
+    color: var(--text-dark);
+    font-size: 1.1rem;
+    line-height: 1.8;
+    margin: 1.5rem 0;
+  }
+  
+  .about-us .stats {
+    display: flex;
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+  
+  .about-us .stat-item {
+    text-align: center;
+  }
+  
+  .about-us .stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: 0.5rem;
+  }
+  
+  .about-us .stat-label {
+    font-size: 0.9rem;
+    color: var(--text-dark);
+    opacity: 0.8;
+  }
+
+  /* Features bölümü */
+  .features {
+    margin: 6rem auto;
+    max-width: 1200px;
+    text-align: center;
+    padding: 0 2rem;
+  }
+  
+  .features h2 {
+    margin-bottom: 1rem;
+    color: var(--primary-dark);
+    font-size: 2.2rem;
+  }
+  
+  .features .subtitle {
+    margin-bottom: 3rem;
+    color: var(--text-dark);
+    font-size: 1.2rem;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  
+  .grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+  
+  .feature-card {
+    background: var(--card-bg);
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+    text-align: left;
+    border: 1px solid rgba(0,0,0,0.05);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .feature-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+  }
+  
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 0;
+    background: var(--secondary-color);
+    transition: height 0.3s ease;
+  }
+  
+  .feature-card:hover::before {
+    height: 100%;
+  }
+  
+  .feature-icon {
+    font-size: 2.5rem;
+    color: var(--primary-color);
+    margin-bottom: 1.5rem;
+  }
+  
+  .feature-card h3 {
+    color: var(--primary-dark);
+    margin-bottom: 1rem;
+    font-size: 1.4rem;
+  }
+  
+  .feature-card p {
+    color: var(--text-dark);
+    opacity: 0.9;
+    line-height: 1.7;
+  }
+
+  /* Alternating content blocks için */
+  .alternating-section {
+    display: flex;
+    gap: 3rem;
+    margin: 5rem auto;
+    align-items: center;
+    background: var(--card-bg);
+    padding: 3rem;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    max-width: 1200px;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .alternating-section::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, var(--primary-light) 0%, transparent 70%);
+    z-index: 0;
+    opacity: 0.3;
+  }
+
+  .alternating-section img {
+    width: 45%;
+    border-radius: 12px;
+    object-fit: cover;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+    transition: transform 0.5s ease;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .alternating-section img:hover {
+    transform: scale(1.03);
+  }
+
+  .alternating-section .text-content {
+    width: 55%;
+    position: relative;
+    z-index: 1;
+  }
+
+  .alternating-section h2 {
+    color: var(--primary-dark);
+    margin-top: 0;
+    font-size: 2rem;
+    position: relative;
+    display: inline-block;
+  }
+  
+  .alternating-section h2::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    width: 60px;
+    height: 3px;
+    background: var(--secondary-color);
+  }
+
+  .alternating-section p {
+    color: var(--text-dark);
+    line-height: 1.8;
+    margin: 1.5rem 0;
+  }
+  
+  .alternating-section .btn-learn-more {
+    display: inline-block;
+    padding: 0.8rem 1.8rem;
+    background: var(--primary-color);
+    color: white;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    margin-top: 1rem;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  }
+  
+  .alternating-section .btn-learn-more:hover {
+    background: var(--primary-dark);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+  }
+
+  /* İkinci section'da yer değiştir */
+  .alternating-section.reverse {
+    flex-direction: row-reverse;
+  }
+  
+  .alternating-section.reverse::after {
+    left: 0;
+    right: auto;
+  }
+
+  /* Pricing Section - Yeni */
+  .pricing-section {
+    margin: 6rem auto;
+    max-width: 1200px;
+    text-align: center;
+    padding: 0 2rem;
+  }
+
+  .pricing-section h2 {
+    color: var(--primary-dark);
+    margin-bottom: 1rem;
+    font-size: 2.2rem;
+  }
+  
+  .pricing-section .subtitle {
+    color: var(--text-dark);
+    margin-bottom: 3rem;
+    font-size: 1.2rem;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .card-container {
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+  }
+
+  .card {
+    background-color: var(--card-bg);
+    padding: 2.5rem 2rem;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    flex: 1 1 300px;
+    max-width: 350px;
+    color: var(--text-dark);
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(0,0,0,0.05);
+  }
+  
+  .card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+  }
+  
+  .card.popular::before {
+    content: 'Popüler';
+    position: absolute;
+    top: 20px;
+    right: -30px;
+    background: var(--secondary-color);
+    color: var(--text-dark);
+    padding: 0.3rem 2.5rem;
+    transform: rotate(45deg);
+    font-weight: 600;
+    font-size: 0.8rem;
+  }
+
+  .card h3 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    color: var(--primary-dark);
+    font-size: 1.8rem;
+  }
+  
+  .card .price {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin: 1.5rem 0;
+  }
+  
+  .card .price span {
+    font-size: 1rem;
+    font-weight: normal;
+    opacity: 0.8;
+  }
+
+  .card ul {
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0;
+    text-align: left;
+  }
+  
+  .card ul li {
+    margin-bottom: 1rem;
+    padding-left: 1.5rem;
+    position: relative;
+    line-height: 1.6;
+  }
+  
+  .card ul li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--success-color);
+    font-weight: bold;
+  }
+
+  .card .btn-pricing {
+    display: inline-block;
+    width: 100%;
+    padding: 1rem;
+    background: var(--primary-color);
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    margin-top: 1rem;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  }
+  
+  .card .btn-pricing:hover {
+    background: var(--primary-dark);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+  }
+  
+  .card.popular .btn-pricing {
+    background: var(--secondary-color);
+    color: var(--text-dark);
+  }
+  
+  .card.popular .btn-pricing:hover {
+    background: var(--secondary-dark);
+  }
+
+  /* MAIN CONTENT */
+  .calculator-section {
+    max-width: 1200px;
+    margin: 6rem auto;
+    padding: 0 2rem;
+  }
+  
+  .calculator-container {
+    display: flex;
+    gap: 3rem;
+    margin-top: 2rem;
+  }
+  
+  .calculator-column {
+    background: var(--card-bg);
+    padding: 2rem;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    flex: 1;
+    transition: all 0.3s ease;
+  }
+  
+  .calculator-column:hover {
+    box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+  }
+  
+  .calculator-column h2 {
+    color: var(--primary-dark);
+    margin-bottom: 1.5rem;
+    font-size: 1.8rem;
+    position: relative;
+    padding-bottom: 0.5rem;
+  }
+  
+  .calculator-column h2::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 60px;
+    height: 3px;
+    background: var(--secondary-color);
+  }
+  
+  .calculator-column p {
+    color: var(--text-dark);
+    margin-bottom: 1.5rem;
+    opacity: 0.9;
+  }
+  
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+  
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: var(--primary-dark);
+  }
+  
+  input {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: 1px solid rgba(0,0,0,0.1);
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: rgba(0,0,0,0.02);
+  }
+  
+  input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(0,150,136,0.1);
+  }
+  
+  input[readonly] {
+    background: rgba(0,0,0,0.05);
+    cursor: not-allowed;
+  }
+  
+  button#calcBtn {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    border: none;
+    color: white;
+    font-weight: 600;
+    font-size: 1.1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 1rem;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  
+  button#calcBtn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+  }
+  
+  button#calcBtn:active {
+    transform: translateY(1px);
+  }
+  
+  #result {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    border-radius: 8px;
+    background: rgba(0,150,136,0.05);
+    border-left: 4px solid var(--primary-color);
+  }
+  
+  #result h3 {
+    color: var(--primary-dark);
+    margin-bottom: 1rem;
+  }
+  
+  #result p {
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+  }
+  
+  #result ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 1rem;
+  }
+  
+  #result ul li {
+    margin-bottom: 0.8rem;
+    padding-left: 1.5rem;
+    position: relative;
+  }
+  
+  #result ul li::before {
+    content: '•';
+    position: absolute;
+    left: 0;
+    color: var(--secondary-color);
+    font-weight: bold;
+  }
+
+  /* FAQ Section Styles */
+  .faq-section {
+    max-width: 800px;
+    margin: 6rem auto;
+    padding: 0 2rem;
+    text-align: center;
+  }
+  
+  .faq-section h2 {
+    color: var(--primary-dark);
+    margin-bottom: 1rem;
+    font-size: 2.2rem;
+  }
+  
+  .faq-section .subtitle {
+    color: var(--text-dark);
+    margin-bottom: 3rem;
+    font-size: 1.2rem;
+  }
+  
+  .faq-container {
+    text-align: left;
+    margin-top: 2rem;
+  }
+  
+  .faq-item {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: 1px solid rgba(0,0,0,0.05);
+  }
+  
+  .faq-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  }
+  
+  .faq-item.active {
+    border-left: 4px solid var(--secondary-color);
+  }
+  
+  .faq-item h3 {
+    color: var(--primary-dark);
+    margin: 0;
+    font-size: 1.2rem;
+    position: relative;
+    padding-right: 2rem;
+  }
+  
+  .faq-item h3::after {
+    content: '+';
+    position: absolute;
+    right: 0;
+    top: 0;
+    font-size: 1.5rem;
+    color: var(--primary-color);
+    transition: all 0.3s ease;
+  }
+  
+  .faq-item.active h3::after {
+    content: '-';
+    transform: rotate(180deg);
+  }
+  
+  .faq-item .faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    color: var(--text-dark);
+    line-height: 1.7;
+  }
+  
+  .faq-item.active .faq-answer {
+    max-height: 500px;
+    margin-top: 1.5rem;
+  }
+
+  /* Takım Üyeleri Bölümü */
+  .team-section {
+    text-align: center;
+    margin: 6rem auto;
+    max-width: 1200px;
+    padding: 0 2rem;
+  }
+  
+  .team-section h2 {
+    color: var(--primary-dark);
+    margin-bottom: 1rem;
+    font-size: 2.2rem;
+  }
+  
+  .team-section .subtitle {
+    color: var(--text-dark);
+    margin-bottom: 3rem;
+    font-size: 1.2rem;
+  }
+  
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+  
+  .team-member {
+    background: var(--card-bg);
+    padding: 2rem;
+    border-radius: 16px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+    text-align: center;
+  }
+  
+  .team-member:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+  }
+  
+  .member-image {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin: 0 auto 1.5rem;
+    border: 5px solid white;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    transition: all 0.5s ease;
+  }
+  
+  .team-member:hover .member-image {
+    transform: scale(1.05);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+  }
+  
+  .member-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .team-member h3 {
+    color: var(--primary-dark);
+    margin-bottom: 0.5rem;
+  }
+  
+  .team-member .position {
+    color: var(--primary-color);
+    font-weight: 600;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  
+  .team-member p {
+    color: var(--text-dark);
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+  }
+  
+  .social-links {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+  }
+  
+  .social-links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.05);
+    color: var(--primary-dark);
+    transition: all 0.3s ease;
+  }
+  
+  .social-links a:hover {
+    background: var(--primary-color);
+    color: white;
+    transform: translateY(-3px);
+  }
+
+  /* Contact Us Section Styles */
+  .contact-section {
+    background: var(--card-bg);
+    padding: 6rem 2rem;
+    margin: 6rem 0 0;
+    position: relative;
+  }
+  
+  .contact-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-color) 100%);
+    clip-path: polygon(0 20%, 100% 0, 100% 100%, 0% 100%);
+    z-index: 0;
+    opacity: 0.9;
+  }
+  
+  .contact-container {
+    display: flex;
+    gap: 3rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .contact-text {
+    flex: 1;
+    color: white;
+  }
+  
+  .contact-text h2 {
+    color: white;
+    margin-top: 0;
+    font-size: 2.5rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  .contact-text p {
+    line-height: 1.8;
+    margin-bottom: 2rem;
+    opacity: 0.9;
+  }
+  
+  .contact-info {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 2rem;
+  }
+  
+  .contact-info li {
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  
+  .contact-info i {
+    font-size: 1.2rem;
+    width: 30px;
+    height: 30px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .contact-form {
+    flex: 1;
+    background: white;
+    padding: 2.5rem;
+    border-radius: 16px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+  }
+  
+  .contact-form h3 {
+    color: var(--primary-dark);
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+    font-size: 1.8rem;
+  }
+  
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+  
+  .form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--text-dark);
+    font-weight: 600;
+  }
+  
+  .form-group input,
+  .form-group textarea {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: 1px solid rgba(0,0,0,0.1);
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+  }
+  
+  .form-group input:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(0,150,136,0.1);
+  }
+  
+  .form-group textarea {
+    min-height: 120px;
+    resize: vertical;
+  }
+  
+  .contact-form button {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    border: none;
+    color: white;
+    font-weight: 600;
+    font-size: 1.1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 1rem;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  }
+  
+  .contact-form button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+  }
+  
+  .contact-map {
+    flex: 1;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+    height: 400px;
+  }
+  
+  .contact-map iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  /* Footer Styles */
+  .site-footer {
+    background-color: var(--primary-dark);
+    color: white;
+    padding: 4rem 2rem 2rem;
+    position: relative;
+  }
+  
+  .footer-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 3rem;
+  }
+  
+  .footer-logo {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .footer-logo::before {
+    content: "🌱";
+    font-size: 1.5rem;
+  }
+  
+  .footer-about p {
+    opacity: 0.8;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+  
+  .footer-links h3 {
+    color: white;
+    margin-bottom: 1.5rem;
+    font-size: 1.3rem;
+    position: relative;
+    padding-bottom: 0.5rem;
+  }
+  
+  .footer-links h3::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 40px;
+    height: 2px;
+    background: var(--secondary-color);
+  }
+  
+  .footer-links ul {
+    list-style: none;
+    padding: 0;
+  }
+  
+  .footer-links li {
+    margin-bottom: 0.8rem;
+  }
+  
+  .footer-links a {
+    color: white;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    opacity: 0.8;
+  }
+  
+  .footer-links a:hover {
+    opacity: 1;
+    color: var(--secondary-color);
+    padding-left: 5px;
+  }
+  
+  .footer-newsletter input {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: none;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    background: rgba(255,255,255,0.1);
+    color: white;
+  }
+  
+  .footer-newsletter input::placeholder {
+    color: rgba(255,255,255,0.7);
+  }
+  
+  .footer-newsletter button {
+    width: 100%;
+    padding: 0.8rem;
+    background: var(--secondary-color);
+    color: var(--text-dark);
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  
+  .footer-newsletter button:hover {
+    background: var(--secondary-dark);
+    transform: translateY(-3px);
+  }
+  
+  .social-links-footer {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  
+  .social-links-footer a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    color: white;
+    transition: all 0.3s ease;
+  }
+  
+  .social-links-footer a:hover {
+    background: var(--secondary-color);
+    color: var(--text-dark);
+    transform: translateY(-3px);
+  }
+  
+  .copyright {
+    text-align: center;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.7);
+    font-size: 0.9rem;
+  }
+
+  /* Animasyonlar */
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+  
+  .floating {
+    animation: float 3s ease-in-out infinite;
+  }
+  
+  .pulse {
+    animation: pulse 2s infinite;
+  }
+  
+  @keyframes pulse {
+    0% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.05);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  
+  /* Responsive Tasarım */
+  @media (max-width: 1200px) {
+    .hero-section {
+      padding: 3rem 2rem;
+    }
+    
+    .hero-text h1 {
+      font-size: 2.4rem;
+    }
+    
+    .about-us, .alternating-section, .contact-container {
+      max-width: 95%;
+    }
+  }
+  
+  @media (max-width: 992px) {
+    .hero-section {
+      flex-direction: column;
+      text-align: center;
+      padding-bottom: 6rem;
+    }
+    
+    .hero-text, .hero-image {
+      max-width: 100%;
+    }
+    
+    .hero-text .cta-buttons {
+      justify-content: center;
+    }
+    
+    .about-us {
+      flex-direction: column;
+      text-align: center;
+    }
+    
+    .about-us .stats {
+      justify-content: center;
+    }
+    
+    .alternating-section, .alternating-section.reverse {
+      flex-direction: column;
+    }
+    
+    .alternating-section img, .alternating-section .text-content {
+      width: 100%;
+    }
+    
+    .alternating-section img {
+      margin-bottom: 2rem;
+    }
+    
+    .calculator-container {
+      flex-direction: column;
+    }
+    
+    .contact-container {
+      flex-direction: column;
+    }
+    
+    .contact-form, .contact-map {
+      width: 100%;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    nav {
+      flex-direction: column;
+      padding: 1rem;
+    }
+    
+    nav .nav-links {
+      margin-top: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    .hero-text h1 {
+      font-size: 2rem;
+    }
+    
+    .hero-text p {
+      font-size: 1rem;
+    }
+    
+    .feature-card, .card {
+      padding: 1.5rem;
+    }
+    
+    .team-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    
+    .footer-content {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+  @media (max-width: 576px) {
+    .hero-section {
+      padding: 2rem 1rem 4rem;
+    }
+    
+    .hero-text h1 {
+      font-size: 1.8rem;
+    }
+    
+    .hero-text .cta-buttons {
+      flex-direction: column;
+      gap: 1rem;
+    }
+    
+    .about-us, .alternating-section {
+      padding: 2rem 1.5rem;
+    }
+    
+    .about-us .circular-image {
+      width: 150px;
+      height: 150px;
+    }
+    
+    .about-us .stats {
+      flex-direction: column;
+      gap: 1rem;
+    }
+    
+    .team-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .member-image {
+      width: 120px;
+      height: 120px;
+    }
+    
+    .contact-form {
+      padding: 1.5rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+  <a href="#" class="logo">EcoTruck AI</a>
+  <ul class="nav-links">
+    <li><a href="#">Anasayfa</a></li>
+    <li><a href="#about">Hakkımızda</a></li>
+    <li><a href="#features">Özellikler</a></li>
+    <li><a href="#calculator">Hesaplayıcı</a></li>
+    <li><a href="#contact">İletişim</a></li>
+  </ul>
+</nav>
+
+<!-- HERO SECTION -->
+<header class="hero-section">
+  <div class="hero-text">
+    <h1 class="animate__animated animate__fadeInDown">Kayseri 2050: Geleceğe Hazır Şehir</h1>
+    <p class="animate__animated animate__fadeIn animate__delay-1s">Kayseri'nin sürdürülebilir ve akıllı şehir vizyonuna hoş geldiniz.</p>
+    <div class="cta-buttons animate__animated animate__fadeInUp animate__delay-1s">
+      <button class="pulse"><i class="fas fa-play"></i> Tanıtım Videosu</button>
+      <button class="secondary">Daha Fazla Bilgi</button>
+    </div>
+  </div>
+  <div class="hero-image">
+    <img src="assets/resim.png" alt="Kayseri 2050 Görseli" class="floating" />
+  </div>
+</header>
+
+<!-- ABOUT US BÖLÜMÜ -->
+<section class="about-us" id="about">
+  <div class="circular-image">
+    <img src="assets/ectai.png" alt="About Us Image" />
+  </div>
+  <div class="text-content">
+    <h2>Hakkımızda</h2>
+    <p>
+      EcoTruck AI, karbon ayak izini ve su tüketimini azaltmak için ileri teknoloji çözümler geliştiren yenilikçi bir girişimdir. 
+      Amacımız, sürdürülebilir şehirler ve temiz bir dünya yaratmak için yapay zekayı kullanarak herkesin çevresel etkisini minimize etmektir.
+    </p>
+    <div class="stats">
+      <div class="stat-item">
+        <div class="stat-number">10+</div>
+        <div class="stat-label">Proje</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">5K+</div>
+        <div class="stat-label">Kullanıcı</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">50+</div>
+        <div class="stat-label">Partner</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Problem Bölümü -->
+<section class="features" id="features">
+  <h2>Problem</h2>
+  <p class="subtitle">Karbon ve su ayak izinin çevreye verdiği zararları anlamak, çözüm üretmenin ilk adımıdır.</p>
+  <div class="grid-container">
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fas fa-fire"></i></div>
+      <h3>Karbon Ayak İzi</h3>
+      <p>Atmosfere fazla sera gazı salımı, küresel ısınmaya ve iklim değişikliğine yol açar. Deniz seviyeleri yükselir, aşırı hava olayları artar.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fas fa-tint"></i></div>
+      <h3>Su Ayak İzi</h3>
+      <p>Aşırı su kullanımı, su kaynaklarının tükenmesine neden olur. Kuraklık ve su kıtlığı artar, ekosistemler zarar görür.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fas fa-leaf"></i></div>
+      <h3>Çevresel Etki</h3>
+      <p>Ekosistemler ve canlı türleri zarar görür, tarım ve su kaynakları olumsuz etkilenir. Ekonomik sorunlar ortaya çıkar.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Çözüm Bölümü: Alternating Content Blocks -->
+<section class="alternating-section">
+  <img src="assets/ectai.png" alt="EcoTruck AI" />
+  <div class="text-content">
+    <h2>Çözüm - Bölüm 1</h2>
+    <p>EcoTruck AI, yapay zeka destekli sistemlerle karbon ve su ayak izlerini azaltarak sürdürülebilir şehirler yaratmayı hedefler. 
+      Akıllı veri analizleriyle enerji verimliliğini artırır ve çevre dostu ulaşım çözümleri sunar.</p>
+    <button class="btn-learn-more">Daha Fazla Bilgi <i class="fas fa-arrow-right"></i></button>
+  </div>
+</section>
+
+<section class="alternating-section reverse">
+  <div class="text-content">
+    <h2>Çözüm - Bölüm 2</h2>
+    <p>EcoTruck AI, bireysel kullanıcıların karbon ve su tüketimlerini takip edip öneriler sunarak çevresel etkilerini minimize etmelerine yardımcı olur. 
+      Sistem, kullanıcıların alışkanlıklarını analiz ederek kişiye özel tavsiyeler ve çözümler önerir. 
+      Böylece hem şehirler hem de bireyler için temiz ve yeşil bir gelecek mümkün olur.</p>
+    <button class="btn-learn-more">Nasıl Çalışır? <i class="fas fa-arrow-right"></i></button>
+  </div>
+  <img src="assets/ectai.png" alt="EcoTruck AI" />
+</section>
+
+<!-- Pricing Section -->
+<section class="pricing-section">
+  <h2>Bilgi Kartları</h2>
+  <p class="subtitle">Önemli Bilgiler ve Avantajlar</p>
+  <div class="card-container">
+    <div class="card">
+      <h3>Normal Paket</h3>
+      <div class="price">₺0 <span>/ay</span></div>
+      <ul>
+        <li>Bilgilerinizi görün</li>
+        <li>Bilgilerinizi girin</li>
+        <li>Temel analiz raporları</li>
+        <li>E-posta desteği</li>
+      </ul>
+      <button class="btn-pricing">Ücretsiz Başla</button>
+    </div>
+    <div class="card popular">
+      <h3>Premium</h3>
+      <div class="price">₺99 <span>/ay</span></div>
+      <ul>
+        <li>Bilgilerinizi Görün</li>
+        <li>Bilgilerinizi girin</li>
+        <li>Yapay Zekadan Tavsiyeler alın</li>
+        <li>Detaylı analiz raporları</li>
+        <li>7/24 destek</li>
+      </ul>
+      <button class="btn-pricing">Premium'a Geç</button>
+    </div>
+    <div class="card">
+      <h3>Kurumsal</h3>
+      <div class="price">Özel <span>fiyatlandırma</span></div>
+      <ul>
+        <li>Tüm premium özellikler</li>
+        <li>Çoklu kullanıcı desteği</li>
+        <li>API erişimi</li>
+        <li>Özel danışmanlık</li>
+        <li>Özelleştirilmiş raporlar</li>
+      </ul>
+      <button class="btn-pricing">İletişime Geç</button>
+    </div>
+  </div>
+</section>
+
+<!-- Sistemin Çalıştığı Kısım -->
+<section class="calculator-section" id="calculator">
+  <h1>EcoTruck AI</h1>
+  <p class="subtitle">Karbon ve su ayak izinizi hesaplayın, çevresel etkinizi azaltın</p>
+
+  <div class="calculator-container">
+    <!-- Otomatik veriler -->
+    <div class="calculator-column">
+      <h2>Otomatik Veriler (Simülasyon)</h2>
+      <p>(E-devlet veya sayaçlardan otomatik alınan veriler)</p>
+      <div class="form-group">
+        <label for="autoElectricity">Elektrik Tüketimi (kWh):</label>
+        <input type="number" id="autoElectricity" value="180" readonly />
+      </div>
+
+      <div class="form-group">
+        <label for="autoGas">Doğalgaz Tüketimi (m³):</label>
+        <input type="number" id="autoGas" value="45" readonly />
+      </div>
+
+      <div class="form-group">
+        <label for="autoTransit">Toplu Taşıma Kullanımı (km):</label>
+        <input type="number" id="autoTransit" value="100" readonly />
+      </div>
+
+      <div class="form-group">
+        <label for="autoWater">Ev Su Tüketimi (m³):</label>
+        <input type="number" id="autoWater" value="25" readonly />
+      </div>
+    </div>
+
+    <!-- Manuel veriler -->
+    <div class="calculator-column">
+      <h2>Manuel Veri Girişi</h2>
+      <div class="form-group">
+        <label for="manualFuel">Yakıt Tüketimi (litre):</label>
+        <input type="number" id="manualFuel" min="0" placeholder="Örnek: 50" />
+      </div>
+
+      <div class="form-group">
+        <label for="manualCarKm">Özel Araç Kullanımı (km):</label>
+        <input type="number" id="manualCarKm" min="0" placeholder="Örnek: 200" />
+      </div>
+
+      <div class="form-group">
+        <label for="manualOtherWater">Diğer Su Kullanımı (m³):</label>
+        <input type="number" id="manualOtherWater" min="0" placeholder="Örnek: 5" />
+      </div>
+
+      <button id="calcBtn"><i class="fas fa-calculator"></i> Hesapla ve Öneriler</button>
+
+      <div id="result"></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ Section -->
+<section class="faq-section">
+  <h2>Sıkça Sorulan Sorular</h2>
+  <p class="subtitle">EcoTruck AI hakkında merak ettikleriniz</p>
+  
+  <div class="faq-container">
+    <div class="faq-item">
+      <h3>EcoTruck AI nasıl çalışır?</h3>
+      <div class="faq-answer">
+        <p>EcoTruck AI, yapay zeka algoritmaları kullanarak karbon ve su ayak izinizi analiz eder. Otomatik olarak toplanan veriler ve manuel girdilerinizle çevresel etkinizi hesaplar ve size kişiselleştirilmiş öneriler sunar.</p>
+      </div>
+    </div>
+    
+    <div class="faq-item">
+      <h3>Verilerim güvende mi?</h3>
+      <div class="faq-answer">
+        <p>Evet, tüm verileriniz şifrelenmiş olarak saklanır ve yalnızca çevresel etki analizi için kullanılır. Kişisel bilgileriniz asla üçüncü şahıslarla paylaşılmaz.</p>
+      </div>
+    </div>
+    
+    <div class="faq-item">
+      <h3>Hesaplamalar ne kadar doğru?</h3>
+      <div class="faq-answer">
+        <p>Sistemimiz uluslararası standartlara uygun hesaplama metodolojileri kullanır. Ancak sonuçlar tahmini değerlerdir ve mutlak doğruluk garanti edilemez.</p>
+      </div>
+    </div>
+    
+    <div class="faq-item">
+      <h3>Premium paketle ne kazanırım?</h3>
+      <div class="faq-answer">
+        <p>Premium paket ile detaylı analiz raporları, yapay zeka destekli kişiselleştirilmiş öneriler ve uzman danışmanlık hizmetlerine erişim sağlarsınız.</p>
+      </div>
+    </div>
+    
+    <div class="faq-item">
+      <h3>Kayseri dışında kullanabilir miyim?</h3>
+      <div class="faq-answer">
+        <p>Evet, EcoTruck AI Türkiye'nin her yerinde kullanılabilir. Ancak bazı yerel veri entegrasyonları şu an sadece Kayseri için mevcuttur.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Takım Üyeleri Bölümü -->
+<section class="team-section">
+  <h2>Takım Üyeleri</h2>
+  <p class="subtitle">Gururla Sunarız</p>
+  <div class="team-grid">
+    <div class="team-member">
+      <div class="member-image">
+        <img src="assets/utku.png" alt="Üye 1" />
+      </div>
+      <h3>Utku Özkan</h3>
+      <span class="position">Kurucu & CEO</span>
+      <p>Yapay zeka ve sürdürülebilirlik alanında uzmanlaşmış, vizyoner bir lider.</p>
+      <div class="social-links">
+        <a href="#"><i class="fab fa-linkedin"></i></a>
+        <a href="#"><i class="fab fa-twitter"></i></a>
+        <a href="#"><i class="fab fa-github"></i></a>
+      
+  </div>
+</section>
+
+<!-- Contact Us Section -->
+<section class="contact-section" id="contact">
+  <div class="contact-container">
+    <div class="contact-text">
+      <h2>Bize Ulaşın</h2>
+      <p>EcoTruck AI ile ilgili sorularınız veya işbirliği teklifleriniz için aşağıdaki bilgilerden bize ulaşabilirsiniz.</p>
+      <ul class="contact-info">
+        <li><i class="fas fa-map-marker-alt"></i> <strong>Adres:</strong> Kayseri Teknopark, Melikşahi Mahallesi</li>
+        <li><i class="fas fa-phone"></i> <strong>Telefon:</strong> 0 352 123 45 67</li>
+        <li><i class="fas fa-envelope"></i> <strong>Email:</strong> info@ecotruckai.com</li>
+      </ul>
+      <div class="social-links-footer">
+        <a href="#"><i class="fab fa-facebook-f"></i></a>
+        <a href="#"><i class="fab fa-twitter"></i></a>
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+        <a href="#"><i class="fab fa-youtube"></i></a>
+      </div>
+    </div>
+    <div class="contact-form">
+      <h3>Mesaj Gönderin</h3>
+      <form>
+        <div class="form-group">
+          <label for="name">Adınız</label>
+          <input type="text" id="name" required>
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" required>
+        </div>
+        <div class="form-group">
+          <label for="subject">Konu</label>
+          <input type="text" id="subject" required>
+        </div>
+        <div class="form-group">
+          <label for="message">Mesajınız</label>
+          <textarea id="message" required></textarea>
+        </div>
+        <button type="submit">Gönder <i class="fas fa-paper-plane"></i></button>
+      </form>
+    </div>
+  </div>
+  <div class="contact-map">
+    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3113.215999221072!2d35.48527731526522!3d38.72246797959938!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzjCsDQzJzIwLjkiTiAzNcKwMjknMTMuOSJF!5e0!3m2!1sen!2str!4v1620000000000!5m2!1sen!2str" 
+            width="100%" 
+            height="400" 
+            style="border:0;" 
+            allowfullscreen="" 
+            loading="lazy">
+    </iframe>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="footer-content">
+    <div class="footer-about">
+      <div class="footer-logo">EcoTruck AI</div>
+      <p>Sürdürülebilir bir gelecek için yapay zeka çözümleri sunuyoruz. Karbon ve su ayak izinizi azaltmanıza yardımcı oluyoruz.</p>
+    </div>
+    <div class="footer-links">
+      <h3>Hızlı Linkler</h3>
+      <ul>
+        <li><a href="#">Anasayfa</a></li>
+        <li><a href="#about">Hakkımızda</a></li>
+        <li><a href="#features">Özellikler</a></li>
+        <li><a href="#calculator">Hesaplayıcı</a></li>
+        <li><a href="#contact">İletişim</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h3>Kaynaklar</h3>
+      <ul>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Dokümantasyon</a></li>
+        <li><a href="#">API</a></li>
+        <li><a href="#">SSS</a></li>
+      </ul>
+    </div>
+    <div class="footer-newsletter">
+      <h3>Bültenimize Abone Olun</h3>
+      <input type="email" placeholder="Email adresiniz">
+      <button>Abone Ol</button>
+      <div class="social-links-footer">
+        <a href="#"><i class="fab fa-facebook-f"></i></a>
+        <a href="#"><i class="fab fa-twitter"></i></a>
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+      </div>
+    </div>
+  </div>
+  <div class="copyright">
+    <p>&copy; 2023 EcoTruck AI. Tüm hakları saklıdır.</p>
+  </div>
+</footer>
+
+<script>
+  // Hesaplama fonksiyonu
+  const calcBtn = document.getElementById("calcBtn");
+  const resultDiv = document.getElementById("result");
+
+  calcBtn.addEventListener("click", () => {
+    const fuel = Number(document.getElementById("manualFuel").value);
+    const carKm = Number(document.getElementById("manualCarKm").value);
+    const otherWater = Number(document.getElementById("manualOtherWater").value);
+
+    if (fuel < 0 || carKm < 0 || otherWater < 0 || isNaN(fuel) || isNaN(carKm) || isNaN(otherWater)) {
+      resultDiv.innerHTML = "<h3 style='color:var(--error-color);'>Lütfen geçerli pozitif sayılar giriniz.</h3>";
+      return;
+    }
+
+    // Basit hesaplama örneği (gerçek formüller yerine)
+    const carbonEmission = fuel * 2.31; // kg CO2 eşdeğeri
+    const waterUse = otherWater + carKm * 0.02; // m³ su tahmini
+    const totalImpact = carbonEmission + waterUse * 100;
+
+    let suggestions = "<ul>";
+
+    if (fuel > 50) suggestions += "<li>Yakıt tüketiminizi azaltmak için toplu taşıma veya bisiklet kullanabilirsiniz.</li>";
+    if (otherWater > 10) suggestions += "<li>Su tüketimini azaltmak için tasarruflu cihazlar kullanın.</li>";
+    if (carKm > 100) suggestions += "<li>Araba kullanımınızı optimize etmek için planlama yapın.</li>";
+
+    suggestions += "</ul>";
+
+    resultDiv.innerHTML = 
+      `<h3>Sonuçlar</h3>
+      <p><strong>Toplam Karbon Emisyonu:</strong> ${carbonEmission.toFixed(2)} kg CO2</p>
+      <p><strong>Toplam Su Kullanımı:</strong> ${waterUse.toFixed(2)} m³</p>
+      <p><strong>Çevresel Etki Skoru:</strong> ${totalImpact.toFixed(2)}</p>
+      <h3>Öneriler:</h3>
+      ${suggestions}`;
+  });
+
+  // FAQ açılıp kapanması
+  const faqItems = document.querySelectorAll('.faq-item');
+  faqItems.forEach(item => {
+    item.addEventListener('click', () => {
+      item.classList.toggle('active');
+    });
+  });
+
+  // Smooth scroll for navigation
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+      e.preventDefault();
+      
+      document.querySelector(this.getAttribute('href')).scrollIntoView({
+        behavior: 'smooth'
+      });
+    });
+  });
+
+  // Animasyon tetikleyicileri
+  const animateOnScroll = () => {
+    const elements = document.querySelectorAll('.feature-card, .card, .team-member, .alternating-section');
+    
+    elements.forEach(element => {
+      const elementPosition = element.getBoundingClientRect().top;
+      const screenPosition = window.innerHeight / 1.3;
+      
+      if(elementPosition < screenPosition) {
+        element.classList.add('animate__animated', 'animate__fadeInUp');
+      }
+    });
+  };
+
+  window.addEventListener('scroll', animateOnScroll);
+  window.addEventListener('load', animateOnScroll);
+</script>
+
+</body>
+</html>
